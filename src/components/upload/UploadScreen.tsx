@@ -11,171 +11,109 @@ export function UploadScreen({ onUpload, onSample, onBack }: UploadScreenProps) 
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
+  const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setIsDragging(true); };
+  const handleDragLeave = () => setIsDragging(false);
   const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) onUpload(file);
+    e.preventDefault(); setIsDragging(false);
+    const file = e.dataTransfer.files[0]; if (file) onUpload(file);
   };
-
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) onUpload(file);
+    const file = e.target.files?.[0]; if (file) onUpload(file);
   };
 
   const sampleDocs = [
-    { name: 'Hospital Discharge Summary', desc: 'Complete discharge report with diagnosis and procedures', file: '/sample-discharge-summary.pdf', color: 'blue' },
-    { name: 'Prescription', desc: 'Detailed medication list with dosages and instructions', file: '/sample-prescription.pdf', color: 'emerald' },
-    { name: 'Lab Test Report', desc: 'Blood investigation results with reference ranges', file: '/sample-lab-report.pdf', color: 'amber' },
-    { name: 'Follow-Up Schedule', desc: 'Post-discharge recovery plan and appointments', file: '/sample-followup-schedule.pdf', color: 'violet' },
+    { name: 'Hospital Discharge Summary', desc: 'Complete discharge report with diagnosis and procedures', file: '/sample-discharge-summary.pdf', accent: '#0d9488' },
+    { name: 'Prescription', desc: 'Detailed medication list with dosages and instructions', file: '/sample-prescription.pdf', accent: '#1d4ed8' },
+    { name: 'Lab Test Report', desc: 'Blood investigation results with reference ranges', file: '/sample-lab-report.pdf', accent: '#d97706' },
+    { name: 'Follow-Up Schedule', desc: 'Post-discharge recovery plan and appointments', file: '/sample-followup-schedule.pdf', accent: '#7c3aed' },
   ];
 
-  const colorMap: Record<string, { bg: string; icon: string; border: string }> = {
-    blue:    { bg: 'bg-blue-light dark:bg-blue-900/30', icon: 'text-blue-mid dark:text-blue-400', border: 'hover:border-blue-mid/40 dark:hover:border-blue-400/30' },
-    emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', icon: 'text-emerald-600 dark:text-emerald-400', border: 'hover:border-emerald-400/40 dark:hover:border-emerald-400/30' },
-    amber:   { bg: 'bg-amber-50 dark:bg-amber-900/20', icon: 'text-amber-600 dark:text-amber-400', border: 'hover:border-amber-400/40 dark:hover:border-amber-400/30' },
-    violet:  { bg: 'bg-violet-50 dark:bg-violet-900/20', icon: 'text-violet-600 dark:text-violet-400', border: 'hover:border-violet-400/40 dark:hover:border-violet-400/30' },
-  };
-
   return (
-    <div className="min-h-[calc(100vh-100px)] flex flex-col items-center px-4 py-12">
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg,#080c18 0%,#0a1020 60%,#060810 100%)', fontFamily: "'DM Sans',sans-serif", paddingTop: 80 }}>
+      {/* Subtle glow */}
+      <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'radial-gradient(ellipse 60% 40% at 60% 30%, rgba(196,114,26,0.06), transparent)', pointerEvents: 'none' }} />
 
-      {/* Back Button */}
-      <button 
-        onClick={onBack}
-        className="absolute top-[90px] left-4 md:left-8 flex items-center gap-2 text-ink-3 dark:text-ink-4 hover:text-ink dark:hover:text-surface transition-colors rounded-full px-4 py-2 hover:bg-surface-2 dark:hover:bg-ink-2/50"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span className="text-sm font-medium">Back to Home</span>
-      </button>
+      <div style={{ position: 'relative', zIndex: 1, padding: '48px 5% 80px 8%', maxWidth: 1100, marginLeft: 'auto', marginRight: 0 }}>
 
-      <div className="w-full max-w-2xl flex flex-col gap-6 mt-8">
-
-        {/* Title */}
-        <div className="text-center mb-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-ink dark:text-surface tracking-tight mb-3">
-            Upload Documents
-          </h1>
-          <p className="text-ink-4 dark:text-ink-3 text-[16px] max-w-md mx-auto leading-relaxed">
-            Upload your discharge paper and we'll turn it into a simple recovery plan.
-          </p>
-        </div>
-
-        {/* Drag & Drop Zone */}
-        <div
-          onClick={() => fileInputRef.current?.click()}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={`
-            w-full rounded-3xl border-2 border-dashed cursor-pointer 
-            transition-all duration-300 ease-out
-            flex flex-col items-center justify-center py-16 px-8
-            ${isDragging 
-              ? 'border-blue-mid bg-blue-light/60 dark:bg-blue-900/20 dark:border-blue-400 scale-[1.01]' 
-              : 'border-blue-soft dark:border-ink-3 bg-blue-light/30 dark:bg-ink/50 hover:border-blue-mid dark:hover:border-blue-400/50 hover:bg-blue-light/50 dark:hover:bg-ink/70'
-            }
-          `}
-        >
-          <div className={`
-            w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-colors duration-300
-            ${isDragging 
-              ? 'bg-blue-mid/20 dark:bg-blue-400/20' 
-              : 'bg-blue-soft/60 dark:bg-ink-2/50'
-            }
-          `}>
-            <Upload className={`w-7 h-7 transition-colors duration-300 ${isDragging ? 'text-blue-mid dark:text-blue-400' : 'text-blue-mid/70 dark:text-blue-400/50'}`} />
-          </div>
-
-          <h2 className="text-xl font-bold text-ink dark:text-surface mb-2 tracking-tight">
-            Drag & drop your discharge paper here
-          </h2>
-          <p className="text-ink-4 dark:text-ink-3 text-[15px] mb-4">
-            or click to browse your files
-          </p>
-          <p className="text-ink-4/60 dark:text-ink-3/40 text-[13px]">
-            Supports PDF, PNG, JPG · Max 10MB · We don't store your data
-          </p>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.png,.jpg,.jpeg"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-        </div>
-
-        {/* Divider */}
-        <div className="flex items-center gap-4 my-2">
-          <div className="flex-1 h-px bg-border dark:bg-ink-3"></div>
-          <span className="text-ink-4 dark:text-ink-3 text-[14px]">or</span>
-          <div className="flex-1 h-px bg-border dark:bg-ink-3"></div>
-        </div>
-
-        {/* Sample Paper Card */}
-        <button
-          onClick={onSample}
-          className="w-full flex items-center gap-5 p-5 rounded-2xl border border-border dark:border-ink-3 bg-surface dark:bg-ink hover:border-blue-mid/40 dark:hover:border-blue-400/30 hover:bg-blue-light/20 dark:hover:bg-ink-2/30 transition-all duration-200 group text-left"
-        >
-          <div className="w-12 h-12 rounded-xl bg-blue-light dark:bg-blue-900/30 flex items-center justify-center shrink-0 group-hover:bg-blue-soft dark:group-hover:bg-blue-900/50 transition-colors">
-            <FileText className="w-6 h-6 text-blue-mid dark:text-blue-400" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[16px] font-bold text-ink dark:text-surface group-hover:text-blue-mid dark:group-hover:text-blue-400 transition-colors">
-              Try with a sample discharge paper
-            </span>
-            <span className="text-[14px] text-ink-4 dark:text-ink-3 mt-0.5">
-              See how DischargeShield simplifies a real-world example
-            </span>
-          </div>
+        {/* Back */}
+        <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, padding: '8px 18px', color: 'rgba(245,237,224,0.7)', fontSize: 14, fontWeight: 500, cursor: 'pointer', marginBottom: 48, fontFamily: "'DM Sans',sans-serif" }}>
+          <ArrowLeft size={15} /> Back to Home
         </button>
 
-        {/* Download Sample Documents Section */}
-        <div className="mt-6">
-          <div className="flex items-center gap-3 mb-4">
-            <Download className="w-5 h-5 text-ink-3 dark:text-ink-4" />
-            <h3 className="text-lg font-bold text-ink dark:text-surface tracking-tight">Download Sample Documents</h3>
-          </div>
-          <p className="text-[14px] text-ink-4 dark:text-ink-3 mb-5">
-            Download these sample medical documents to see what DischargeShield can process.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {sampleDocs.map((doc, idx) => {
-              const colors = colorMap[doc.color];
-              return (
-                <a
-                  key={idx}
-                  href={doc.file}
-                  download
-                  className={`flex items-start gap-4 p-4 rounded-2xl border border-border dark:border-ink-3 bg-surface dark:bg-ink ${colors.border} hover:shadow-sm transition-all duration-200 group no-underline`}
-                >
-                  <div className={`w-10 h-10 rounded-xl ${colors.bg} flex items-center justify-center shrink-0 mt-0.5`}>
-                    <FileText className={`w-5 h-5 ${colors.icon}`} />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[14px] font-bold text-ink dark:text-surface leading-tight">{doc.name}</span>
-                    <span className="text-[12px] text-ink-4 dark:text-ink-3 mt-1 leading-snug">{doc.desc}</span>
-                    <span className={`text-[11px] font-semibold ${colors.icon} mt-2 flex items-center gap-1`}>
-                      <Download className="w-3 h-3" /> PDF
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
+        {/* Title */}
+        <div style={{ marginBottom: 40 }}>
+          <span style={{ fontSize: 10, letterSpacing: 5, textTransform: 'uppercase', color: '#c4721a', fontWeight: 600, display: 'block', marginBottom: 10 }}>Step 1 of 2</span>
+          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(36px,5vw,60px)', fontWeight: 700, color: '#f5ede0', letterSpacing: -1, lineHeight: 1.1, marginBottom: 12 }}>Upload Your<br/><span style={{ color: '#c4721a' }}>Discharge Paper</span></h1>
+          <p style={{ fontSize: 16, color: 'rgba(245,237,224,0.45)', fontWeight: 300, maxWidth: 480, lineHeight: 1.7 }}>Upload your document and our AI will convert it into a clear, easy-to-follow recovery plan.</p>
         </div>
 
+        <div style={{ maxWidth: 640 }}>
+          {/* Drop Zone */}
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
+            style={{
+              border: `2px dashed ${isDragging ? '#c4721a' : 'rgba(196,114,26,0.3)'}`,
+              borderRadius: 20, padding: '52px 32px', textAlign: 'center', cursor: 'pointer',
+              background: isDragging ? 'rgba(196,114,26,0.08)' : 'rgba(255,255,255,0.03)',
+              transition: 'all 0.25s', marginBottom: 20,
+            }}
+          >
+            <div style={{ width: 56, height: 56, borderRadius: 16, background: isDragging ? 'rgba(196,114,26,0.2)' : 'rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+              <Upload size={26} color={isDragging ? '#c4721a' : 'rgba(245,237,224,0.5)'} />
+            </div>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: '#f5ede0', marginBottom: 8 }}>Drag & drop your discharge paper here</h2>
+            <p style={{ fontSize: 14, color: 'rgba(245,237,224,0.4)', marginBottom: 6 }}>or click to browse your files</p>
+            <p style={{ fontSize: 12, color: 'rgba(245,237,224,0.25)' }}>Supports PDF, PNG, JPG · Max 10MB · We don't store your data</p>
+            <input ref={fileInputRef} type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFileSelect} className="hidden" />
+          </div>
+
+          {/* Divider */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, margin: '16px 0' }}>
+            <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' }} />
+            <span style={{ fontSize: 13, color: 'rgba(245,237,224,0.3)' }}>or</span>
+            <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.07)' }} />
+          </div>
+
+          {/* Sample */}
+          <button onClick={onSample} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 16, cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s', marginBottom: 36, fontFamily: "'DM Sans',sans-serif" }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(196,114,26,0.5)'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(196,114,26,0.06)'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.09)'; (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)'; }}
+          >
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(196,114,26,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FileText size={20} color="#c4721a" />
+            </div>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#f5ede0', marginBottom: 3 }}>Try with a sample discharge paper</div>
+              <div style={{ fontSize: 13, color: 'rgba(245,237,224,0.4)' }}>See how DischargeShield simplifies a real-world example</div>
+            </div>
+          </button>
+
+          {/* Sample Downloads */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+              <Download size={16} color="rgba(245,237,224,0.4)" />
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(245,237,224,0.6)', letterSpacing: 3, textTransform: 'uppercase' }}>Sample Documents</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              {sampleDocs.map((doc, i) => (
+                <a key={i} href={doc.file} download style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 14, textDecoration: 'none', transition: 'all 0.2s' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = doc.accent + '55'; (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.06)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(255,255,255,0.07)'; (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.03)'; }}
+                >
+                  <div style={{ width: 36, height: 36, borderRadius: 10, background: doc.accent + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
+                    <FileText size={16} color={doc.accent} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#f5ede0', marginBottom: 3 }}>{doc.name}</div>
+                    <div style={{ fontSize: 11, color: 'rgba(245,237,224,0.35)', lineHeight: 1.5 }}>{doc.desc}</div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: doc.accent, marginTop: 5, display: 'flex', alignItems: 'center', gap: 4 }}><Download size={11} /> PDF</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

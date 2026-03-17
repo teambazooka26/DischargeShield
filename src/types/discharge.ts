@@ -1,4 +1,4 @@
-export type AppScreen = 'landing' | 'processing' | 'dashboard' | 'auth' | 'upload' | 'account';
+export type AppScreen = 'landing' | 'processing' | 'dashboard' | 'auth' | 'upload' | 'account' | 'sos';
 
 export interface ActionItem {
   id: string;

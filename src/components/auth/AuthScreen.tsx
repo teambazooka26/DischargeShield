@@ -1,19 +1,48 @@
 import React, { useState } from 'react';
 import { ArrowLeft, User, Mail, Lock, Phone, Calendar, PhoneCall } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 type AuthMode = 'login' | 'signup';
 
 interface AuthScreenProps {
   onBack: () => void;
-  onSuccess: () => void; // Called when successfully authenticated
+  onSuccess: () => void;
+}
+
+const inputStyle: React.CSSProperties = {
+  width: '100%', height: 52, paddingLeft: 44, paddingRight: 16,
+  borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)',
+  background: 'rgba(255,255,255,0.04)', color: '#f5ede0', fontSize: 15,
+  fontFamily: "'DM Sans',sans-serif", outline: 'none', boxSizing: 'border-box',
+  transition: 'border-color 0.2s',
+};
+const labelStyle: React.CSSProperties = {
+  fontSize: 10, letterSpacing: 4, textTransform: 'uppercase', color: 'rgba(245,237,224,0.45)', fontWeight: 600, display: 'block', marginBottom: 6,
+};
+const iconWrap: React.CSSProperties = {
+  position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'rgba(245,237,224,0.3)',
+};
+
+function Field({ label, icon, type = 'text', value, onChange, placeholder }: { label: string; icon: React.ReactNode; type?: string; value: string; onChange: (v: string) => void; placeholder: string }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      <label style={labelStyle}>{label}</label>
+      <div style={{ position: 'relative' }}>
+        <span style={iconWrap}>{icon}</span>
+        <input
+          type={type} value={value} onChange={e => onChange(e.target.value)}
+          placeholder={placeholder}
+          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          style={{ ...inputStyle, borderColor: focused ? 'rgba(196,114,26,0.6)' : 'rgba(255,255,255,0.1)' }}
+          autoComplete="off"
+        />
+      </div>
+    </div>
+  );
 }
 
 export function AuthScreen({ onBack, onSuccess }: AuthScreenProps) {
-  const { t } = useTranslation();
   const [mode, setMode] = useState<AuthMode>('login');
-  
-  // State
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -24,222 +53,101 @@ export function AuthScreen({ onBack, onSuccess }: AuthScreenProps) {
   const [error, setError] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
+    e.preventDefault(); setError('');
     if (mode === 'signup') {
-      if (!fullName.trim() || !email.trim() || !phone.trim() || !dob.trim() || !emergencyContact.trim() || !password || !confirmPassword) {
-        setError('Please fill in all required fields.');
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError('Passwords do not match.');
-        return;
-      }
-      // Demo mock success
-      onSuccess();
+      if (!fullName.trim() || !email.trim() || !phone.trim() || !dob.trim() || !emergencyContact.trim() || !password || !confirmPassword) { setError('Please fill in all required fields.'); return; }
+      if (password !== confirmPassword) { setError('Passwords do not match.'); return; }
     } else {
-      if (!email.trim() || !password) {
-        setError('Please enter your email and password.');
-        return;
-      }
-      // Demo mock success
-      onSuccess();
+      if (!email.trim() || !password) { setError('Please enter your email and password.'); return; }
     }
+    onSuccess();
   };
 
-  const toggleMode = () => {
-    setMode(mode === 'login' ? 'signup' : 'login');
-    setError('');
-    // Clear passwords
-    setPassword('');
-    setConfirmPassword('');
-  };
+  const toggleMode = () => { setMode(m => m === 'login' ? 'signup' : 'login'); setError(''); setPassword(''); setConfirmPassword(''); };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex flex-col items-center justify-center p-4">
-      
-      {/* Back to Home Button */}
-      <button 
-        onClick={onBack}
-        className="absolute top-[84px] left-4 md:left-8 flex items-center gap-2 text-ink-3 dark:text-ink-4 hover:text-ink dark:hover:text-surface transition-colors rounded-full px-4 py-2 hover:bg-surface-2 dark:hover:bg-ink p-2"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span className="text-sm font-medium">Back to Home</span>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg,#080c18 0%,#0a1020 60%,#060810 100%)', fontFamily: "'DM Sans',sans-serif", display: 'flex', alignItems: 'flex-start', paddingTop: 80 }}>
+      <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 60% 40% at 65% 40%, rgba(196,114,26,0.06), transparent)', pointerEvents: 'none' }} />
+
+      {/* Left decorative column */}
+      <div style={{ flex: '0 0 auto', width: '8%', minWidth: 60 }} />
+
+      {/* Back button — top left */}
+      <button onClick={onBack} style={{ position: 'fixed', top: 88, left: 32, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, padding: '8px 18px', color: 'rgba(245,237,224,0.7)', fontSize: 14, fontWeight: 500, cursor: 'pointer', zIndex: 10, fontFamily: "'DM Sans',sans-serif" }}>
+        <ArrowLeft size={15} /> Back
       </button>
 
-      <div className="w-full max-w-md bg-surface dark:bg-ink border border-border dark:border-ink-3 rounded-[32px] p-8 md:p-10 shadow-sm relative overflow-hidden transition-all duration-300">
-        
-        {/* Decorative Top Blur */}
-        <div className="absolute top-[-50px] right-[-50px] w-32 h-32 bg-blue-mid/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div className="text-center mb-8 relative z-10">
-          <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-surface mb-2 tracking-tight">
-            {mode === 'login' ? 'Welcome back' : 'Create an account'}
+      {/* Main layout: info on left, form on right */}
+      <div style={{ flex: 1, display: 'flex', alignItems: 'flex-start', gap: '10%', padding: '56px 6% 80px 4%', maxWidth: 1000, position: 'relative', zIndex: 1 }}>
+        {/* Left info panel */}
+        <div style={{ flex: '0 0 auto', maxWidth: 300, paddingTop: 16 }}>
+          <span style={{ fontSize: 10, letterSpacing: 5, textTransform: 'uppercase', color: '#c4721a', fontWeight: 600, display: 'block', marginBottom: 14 }}>
+            {mode === 'login' ? 'Welcome back' : 'Create account'}
+          </span>
+          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 'clamp(32px,4vw,52px)', fontWeight: 700, color: '#f5ede0', letterSpacing: -1, lineHeight: 1.1, marginBottom: 18 }}>
+            {mode === 'login' ? 'Sign in to\nyour account' : 'Join\nDischargeShield'}
           </h1>
-          <p className="text-[15px] text-ink-4 dark:text-ink-3">
-            {mode === 'login' 
-              ? 'Enter your details to access your dashboard.' 
-              : 'Sign up to safely store your processed discharge papers.'}
+          <p style={{ fontSize: 15, color: 'rgba(245,237,224,0.4)', fontWeight: 300, lineHeight: 1.75 }}>
+            {mode === 'login' ? 'Access your saved discharge summaries and recovery plans.' : 'Sign up to securely store and manage your medical discharge papers.'}
           </p>
+          <div style={{ marginTop: 36, padding: '18px 20px', background: 'rgba(196,114,26,0.08)', border: '1px solid rgba(196,114,26,0.2)', borderRadius: 14 }}>
+            <div style={{ fontSize: 11, color: '#c4721a', fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 8 }}>🔒 Secure &amp; Private</div>
+            <div style={{ fontSize: 13, color: 'rgba(245,237,224,0.4)', lineHeight: 1.65 }}>Your medical data is encrypted and never shared with third parties.</div>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 relative z-10">
-          
-          {error && (
-            <div className="p-3 rounded-xl bg-red-bg dark:bg-red-900/20 border border-red-border dark:border-red-900/50 text-red dark:text-red-400 text-[13px] font-medium text-center">
-              {error}
-            </div>
-          )}
+        {/* Form */}
+        <div style={{ flex: 1, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 24, padding: '36px 32px', maxWidth: 480, position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: -60, right: -60, width: 180, height: 180, background: 'rgba(196,114,26,0.07)', borderRadius: '50%', filter: 'blur(40px)', pointerEvents: 'none' }} />
 
-          {mode === 'signup' && (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider pl-1">Full Name</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-                </div>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                  placeholder="John Doe"
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider pl-1">Email Address</label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <Mail className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-              </div>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                placeholder="john@example.com"
-              />
-            </div>
-          </div>
-
-          {mode === 'signup' && (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider pl-1">Phone Number</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Phone className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-                </div>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                  placeholder="+91 98765 43210"
-                />
-              </div>
-            </div>
-          )}
-
-          {mode === 'signup' && (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider pl-1">Date of Birth</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Calendar className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-                </div>
-                <input
-                  type="text"
-                  value={dob}
-                  onChange={(e) => setDob(e.target.value)}
-                  className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                  placeholder="DD/MM/YYYY"
-                />
-              </div>
-            </div>
-          )}
-
-          {mode === 'signup' && (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider pl-1">Emergency Contact Number</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <PhoneCall className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-                </div>
-                <input
-                  type="tel"
-                  value={emergencyContact}
-                  onChange={(e) => setEmergencyContact(e.target.value)}
-                  className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                  placeholder="+91 98765 43210"
-                />
-              </div>
-            </div>
-          )}
-
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between pl-1">
-              <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider">Password</label>
-              {mode === 'login' && (
-                <a href="#" className="text-[13px] font-medium text-blue-mid hover:text-blue-600 transition-colors">Forgot password?</a>
-              )}
-            </div>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <Lock className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-              </div>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                placeholder="••••••••"
-              />
-            </div>
-          </div>
-
-          {mode === 'signup' && (
-             <div className="flex flex-col gap-1.5">
-             <label className="text-[13px] font-bold text-ink-3 dark:text-ink-4 uppercase tracking-wider pl-1">Confirm Password</label>
-             <div className="relative">
-               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                 <Lock className="h-5 w-5 text-ink-4 dark:text-ink-3/50" />
-               </div>
-               <input
-                 type="password"
-                 value={confirmPassword}
-                 onChange={(e) => setConfirmPassword(e.target.value)}
-                 className="w-full h-[52px] pl-11 pr-4 rounded-xl border border-border dark:border-ink-3 bg-surface dark:bg-[#0a0f18] text-ink dark:text-surface focus:outline-none focus:ring-2 focus:ring-blue-mid/20 focus:border-blue-mid transition-all"
-                 placeholder="••••••••"
-               />
-             </div>
-           </div>
-          )}
-
-          <button 
-            type="submit"
-            className="w-full h-[52px] mt-2 bg-blue-mid hover:bg-blue-600 text-white font-bold rounded-xl transition-colors shadow-sm active:scale-[0.98]"
-          >
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: '#f5ede0', marginBottom: 28, position: 'relative' }}>
             {mode === 'login' ? 'Log In' : 'Create Account'}
-          </button>
-        </form>
+          </h2>
 
-        <div className="mt-8 text-center relative z-10">
-          <p className="text-[14px] text-ink-4 dark:text-ink-3">
-            {mode === 'login' ? "Don't have an account?" : "Already have an account?"}{' '}
-            <button 
-              onClick={toggleMode}
-              className="font-bold text-ink dark:text-surface hover:text-blue-mid dark:hover:text-blue-400 transition-colors"
-            >
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, position: 'relative' }}>
+            {error && (
+              <div style={{ padding: '12px 16px', borderRadius: 12, background: 'rgba(220,38,38,0.12)', border: '1px solid rgba(220,38,38,0.25)', color: '#f87171', fontSize: 13, textAlign: 'center' }}>{error}</div>
+            )}
+
+            {mode === 'signup' && <Field label="Full Name" icon={<User size={16} />} value={fullName} onChange={setFullName} placeholder="John Doe" />}
+            <Field label="Email Address" icon={<Mail size={16} />} type="email" value={email} onChange={setEmail} placeholder="john@example.com" />
+            {mode === 'signup' && <Field label="Phone Number" icon={<Phone size={16} />} type="tel" value={phone} onChange={setPhone} placeholder="+91 98765 43210" />}
+            {mode === 'signup' && <Field label="Date of Birth" icon={<Calendar size={16} />} value={dob} onChange={setDob} placeholder="DD/MM/YYYY" />}
+            {mode === 'signup' && <Field label="Emergency Contact" icon={<PhoneCall size={16} />} type="tel" value={emergencyContact} onChange={setEmergencyContact} placeholder="+91 98765 43210" />}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <label style={labelStyle}>Password</label>
+                {mode === 'login' && <a href="#" style={{ fontSize: 12, color: '#c4721a', textDecoration: 'none' }}>Forgot password?</a>}
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={iconWrap}><Lock size={16} /></span>
+                <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" style={inputStyle} />
+              </div>
+            </div>
+
+            {mode === 'signup' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                <label style={labelStyle}>Confirm Password</label>
+                <div style={{ position: 'relative' }}>
+                  <span style={iconWrap}><Lock size={16} /></span>
+                  <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="••••••••" style={inputStyle} />
+                </div>
+              </div>
+            )}
+
+            <button type="submit" style={{ height: 52, marginTop: 8, background: 'linear-gradient(90deg,#7a3e0a,#c4721a)', color: '#fff', fontFamily: "'DM Sans',sans-serif", fontSize: 15, fontWeight: 700, borderRadius: 12, border: 'none', cursor: 'pointer', letterSpacing: 0.3, boxShadow: '0 4px 20px rgba(196,114,26,0.35)', transition: 'opacity 0.2s' }}>
+              {mode === 'login' ? 'Log In' : 'Create Account'}
+            </button>
+          </form>
+
+          <p style={{ marginTop: 24, textAlign: 'center', fontSize: 14, color: 'rgba(245,237,224,0.35)', position: 'relative' }}>
+            {mode === 'login' ? "Don't have an account? " : "Already have an account? "}
+            <button onClick={toggleMode} style={{ color: '#c4721a', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 14, fontFamily: "'DM Sans',sans-serif" }}>
               {mode === 'login' ? 'Sign up' : 'Log in'}
             </button>
           </p>
         </div>
-
       </div>
     </div>
   );
